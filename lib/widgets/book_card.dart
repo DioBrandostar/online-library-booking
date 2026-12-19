@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/book.dart';
@@ -7,11 +6,19 @@ class BookCard extends StatelessWidget {
   const BookCard({
     required this.book,
     required this.onTap,
+    this.isFavorite = false,
+    this.onFavorite,
     super.key,
   });
 
   final Book book;
   final VoidCallback onTap;
+
+  /// Whether this book is in the user's favorites (heart fills red).
+  final bool isFavorite;
+
+  /// Toggles the favorite state. When null, no heart button is shown.
+  final VoidCallback? onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -26,25 +33,51 @@ class BookCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF315C70),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.all(12),
-                  child: book.coverUrl.isNotEmpty
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            book.coverUrl,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                _buildPlaceholder(),
+                child: Stack(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF315C70),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.all(12),
+                      child: book.coverUrl.isNotEmpty
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                book.coverUrl,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    _buildPlaceholder(),
+                              ),
+                            )
+                          : _buildPlaceholder(),
+                    ),
+                    if (onFavorite != null)
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: IconButton(
+                          tooltip: isFavorite
+                              ? 'Remove from favorites'
+                              : 'Add to favorites',
+                          visualDensity: VisualDensity.compact,
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white70,
                           ),
-                        )
-                      : _buildPlaceholder(),
+                          onPressed: onFavorite,
+                          icon: Icon(
+                            isFavorite ? Icons.favorite : Icons.favorite_border,
+                            color: isFavorite
+                                ? Colors.redAccent
+                                : const Color(0xFF172B4D),
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 10),

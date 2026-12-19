@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import 'order_history_screen.dart';
+import 'package:provider/provider.dart';
+
 import '../models/book.dart';
 import '../services/book_service.dart';
+import '../services/cart_service.dart';
+import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/book_card.dart';
+import 'auth/profile_screen.dart';
 import 'book_details_screen.dart';
-import 'package:provider/provider.dart';
-import '../services/cart_service.dart';
 import 'cart_screen.dart';
+import 'favorites_screen.dart';
+import 'order_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,22 +27,17 @@ class _HomeScreenState extends State<HomeScreen> {
   String _selectedCategory = 'All';
   String _searchQuery = '';
 
-  static const _categories = [
-    'All',
-    'Technology',
-    'Fiction',
-    'History',
-    'Personal Growth',
-    'Science Fiction',
-    'Finance',
-  ];
+  // Categories are derived from the Firestore catalogue (see the chips
+  // inside the StreamBuilder), so a new category added in Firestore
+  // appears here without an app update.
 
-  List<Book> _filterBooks(List<Book> books) {
+  List<Book> _filterBooks(List<Book> books,
+      {required String selectedCategory}) {
     final query = _searchQuery.trim().toLowerCase();
 
     return books.where((book) {
       final matchesCategory =
-          _selectedCategory == 'All' || book.category == _selectedCategory;
+          selectedCategory == 'All' || book.category == selectedCategory;
 
       final matchesQuery = query.isEmpty ||
           book.title.toLowerCase().contains(query) ||
@@ -65,6 +64,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final favorites = context.watch<FavoritesService>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Row(
@@ -81,6 +82,20 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'My Favorites',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FavoritesScreen(),
+                ),
+              );
+            },
+            icon: Icon(
+              favorites.count > 0 ? Icons.favorite : Icons.favorite_border,
+              color: favorites.count > 0 ? Colors.redAccent : null,
+            ),
+          ),
           Consumer<CartService>(
             builder: (context, cart, child) {
               return Stack(
@@ -132,6 +147,17 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             icon: const Icon(Icons.receipt_long_rounded),
           ),
+          IconButton(
+            tooltip: 'My Profile',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ProfileScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.person_outline_rounded),
+          ),
           const SizedBox(width: 8),
         ],
       ),
@@ -173,38 +199,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         prefixIcon: Icon(Icons.search_rounded),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      height: 38,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _categories.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final category = _categories[index];
-                          final selected = category == _selectedCategory;
-
-                          return ChoiceChip(
-                            label: Text(category),
-                            selected: selected,
-                            onSelected: (_) {
-                              setState(() {
-                                _selectedCategory = category;
-                              });
-                            },
-                            showCheckmark: false,
-                            selectedColor: AppTheme.navy,
-                            labelStyle: TextStyle(
-                              color: selected ? Colors.white : AppTheme.ink,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                            ),
-                            backgroundColor: Colors.white,
-                            side: BorderSide.none,
-                          );
-                        },
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -233,10 +227,64 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }
 
-                final books = _filterBooks(snapshot.data ?? []);
+                final allBooks = snapshot.data ?? [];
+
+                // Categories come from the catalogue itself: 'All' plus
+                // every distinct category present in Firestore.
+                final categorySet = <String>{};
+                for (final book in allBooks) {
+                  categorySet.add(book.category);
+                }
+                final sortedCategories = categorySet.toList()..sort();
+                final categories = ['All', ...sortedCategories];
+                final effectiveCategory = categories.contains(_selectedCategory)
+                    ? _selectedCategory
+                    : 'All';
+
+                final books = _filterBooks(
+                  allBooks,
+                  selectedCategory: effectiveCategory,
+                );
 
                 return SliverMainAxisGroup(
                   slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                      sliver: SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: 38,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: categories.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 8),
+                            itemBuilder: (context, index) {
+                              final category = categories[index];
+                              final selected = category == effectiveCategory;
+
+                              return ChoiceChip(
+                                label: Text(category),
+                                selected: selected,
+                                onSelected: (_) {
+                                  setState(() {
+                                    _selectedCategory = category;
+                                  });
+                                },
+                                showCheckmark: false,
+                                selectedColor: AppTheme.navy,
+                                labelStyle: TextStyle(
+                                  color: selected ? Colors.white : AppTheme.ink,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                                backgroundColor: Colors.white,
+                                side: BorderSide.none,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                       sliver: SliverToBoxAdapter(
@@ -292,6 +340,21 @@ class _HomeScreenState extends State<HomeScreen> {
                               return BookCard(
                                 book: book,
                                 onTap: () => _openBook(book),
+                                isFavorite: favorites.isFavorite(book.id),
+                                onFavorite: () {
+                                  final isNowFavorite = context
+                                      .read<FavoritesService>()
+                                      .toggle(book);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        isNowFavorite
+                                            ? 'Added ${book.title} to favorites.'
+                                            : 'Removed ${book.title} from favorites.',
+                                      ),
+                                    ),
+                                  );
+                                },
                               );
                             },
                             childCount: books.length,

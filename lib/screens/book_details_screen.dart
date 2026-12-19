@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/book.dart';
 import '../services/cart_service.dart';
+import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
 
 class BookDetailsScreen extends StatefulWidget {
@@ -12,8 +12,7 @@ class BookDetailsScreen extends StatefulWidget {
   final Book book;
 
   @override
-  State<BookDetailsScreen> createState() =>
-      _BookDetailsScreenState();
+  State<BookDetailsScreen> createState() => _BookDetailsScreenState();
 }
 
 class _BookDetailsScreenState extends State<BookDetailsScreen> {
@@ -26,6 +25,33 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Book details'),
+        actions: [
+          Consumer<FavoritesService>(
+            builder: (context, favorites, child) {
+              final isFavorite = favorites.isFavorite(book.id);
+              return IconButton(
+                tooltip:
+                    isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                onPressed: () {
+                  final isNowFavorite = favorites.toggle(book);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        isNowFavorite
+                            ? 'Added ${book.title} to favorites.'
+                            : 'Removed ${book.title} from favorites.',
+                      ),
+                    ),
+                  );
+                },
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.redAccent : null,
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -41,8 +67,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 ? Image.network(
                     book.coverUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        _buildPlaceholder(book),
+                    errorBuilder: (_, __, ___) => _buildPlaceholder(book),
                   )
                 : _buildPlaceholder(book),
           ),
@@ -78,9 +103,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               Icon(
                 Icons.circle,
                 size: 10,
-                color: book.isAvailable
-                    ? AppTheme.teal
-                    : Colors.redAccent,
+                color: book.isAvailable ? AppTheme.teal : Colors.redAccent,
               ),
               const SizedBox(width: 7),
               Text(
@@ -128,9 +151,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
             Row(
               children: [
                 IconButton.outlined(
-                  onPressed: _quantity > 1
-                      ? () => setState(() => _quantity--)
-                      : null,
+                  onPressed:
+                      _quantity > 1 ? () => setState(() => _quantity--) : null,
                   icon: const Icon(Icons.remove),
                 ),
                 Padding(
@@ -165,9 +187,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () {
-                final added = context
-                    .read<CartService>()
-                    .addItem(book, _quantity);
+                final added =
+                    context.read<CartService>().addItem(book, _quantity);
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(

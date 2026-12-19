@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../services/cart_service.dart';
+import '../../services/favorites_service.dart';
+import '../favorites_screen.dart';
+import '../order_history_screen.dart';
 import 'validators.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -28,7 +32,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await auth.updateName(_name.text);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok ? 'Profile updated' : (auth.errorMessage ?? 'Error'))));
+        content:
+            Text(ok ? 'Profile updated' : (auth.errorMessage ?? 'Error'))));
     if (ok) setState(() => _editing = false);
   }
 
@@ -54,6 +59,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             tooltip: 'Logout',
             icon: const Icon(Icons.logout),
             onPressed: () async {
+              // Clear the local cart/favorites first; their persisted
+              // Firestore copies are kept for this user's next sign-in.
+              context.read<CartService>().detachUser();
+              context.read<FavoritesService>().detachUser();
               await auth.logout();
               if (context.mounted) {
                 Navigator.of(context).popUntil((r) => r.isFirst);
@@ -93,6 +102,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
             leading: const Icon(Icons.calendar_today),
             title: const Text('Member since'),
             subtitle: Text(_createdAt(auth.profile?['createdAt'])),
+          ),
+          ListTile(
+            leading: const Icon(Icons.favorite_border),
+            title: const Text('My Favorites'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FavoritesScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('My Orders'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const OrderHistoryScreen(),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 16),
           if (_editing)

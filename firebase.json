@@ -1,1 +1,24 @@
-{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"booknest-c814f","configurations":{"android":"1:28345264901:android:a67d68939b4c67b980e56c"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "booknest-c814f",
+          "configurations": {
+            "android": "1:28345264901:android:582489e9ae6737cf80e56c"
+          }
+        }
+      },
+      "android": {
+        "default": {
+          "projectId": "booknest-c814f",
+          "appId": "1:28345264901:android:582489e9ae6737cf80e56c",
+          "fileOutput": "android/app/google-services.json"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

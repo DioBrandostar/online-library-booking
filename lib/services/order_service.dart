@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'cart_service.dart';
@@ -54,8 +53,7 @@ class OrderService {
 
         // Read every book before performing any writes.
         for (final item in items) {
-          final bookRef =
-              _firestore.collection('books').doc(item.book.id);
+          final bookRef = _firestore.collection('books').doc(item.book.id);
 
           final snapshot = await transaction.get(bookRef);
           bookSnapshots.add(snapshot);
@@ -75,8 +73,7 @@ class OrderService {
           final data = snapshot.data()!;
 
           final stock = (data['stock'] as num?)?.toInt() ?? 0;
-          final price =
-              (data['priceInPiastres'] as num?)?.toInt() ?? 0;
+          final price = (data['priceInPiastres'] as num?)?.toInt() ?? 0;
           final isActive = data['isActive'] as bool? ?? false;
 
           if (!isActive) {
@@ -108,9 +105,7 @@ class OrderService {
 
         // All reads are complete. Now perform the writes.
         for (var i = 0; i < items.length; i++) {
-          final bookRef = _firestore
-              .collection('books')
-              .doc(items[i].book.id);
+          final bookRef = _firestore.collection('books').doc(items[i].book.id);
 
           final currentStock =
               (bookSnapshots[i].data()!['stock'] as num).toInt();
@@ -118,6 +113,16 @@ class OrderService {
           transaction.update(bookRef, {
             'stock': currentStock - items[i].quantity,
           });
+
+          // Clear the ordered books from the user's persisted cart in
+          // the same transaction, so cart and order never disagree.
+          transaction.delete(
+            _firestore
+                .collection('users')
+                .doc(userId)
+                .collection('cart')
+                .doc(items[i].book.id),
+          );
         }
 
         transaction.set(orderRef, {
@@ -133,8 +138,7 @@ class OrderService {
           'totalInPiastres': subtotal,
           'currency': 'EGP',
           'paymentMethod': paymentMethod,
-          'paymentStatus':
-              paymentMethod == 'cod' ? 'unpaid' : 'paid_demo',
+          'paymentStatus': paymentMethod == 'cod' ? 'unpaid' : 'paid_demo',
           'orderStatus': 'placed',
           'createdAt': FieldValue.serverTimestamp(),
         });
