@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "28345264901",
+    "project_id": "booknest-c814f",
+    "storage_bucket": "booknest-c814f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28345264901:android:a67d68939b4c67b980e56c",
+        "android_client_info": {
+          "package_name": "com.booknest.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKFzId-01KuCHFrU7rvb6wLTt4SccPd4w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28345264901:android:582489e9ae6737cf80e56c",
+        "android_client_info": {
+          "package_name": "com.example.online_library_booking"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKFzId-01KuCHFrU7rvb6wLTt4SccPd4w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

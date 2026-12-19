@@ -1,5 +1,5 @@
 name: online_library_booking
-description: A Flutter app for browsing and reserving library books.
+description: A Flutter bookstore app for browsing books and placing demo orders.
 publish_to: "none"
 version: 1.0.0+1
 
@@ -13,6 +13,7 @@ dependencies:
   firebase_core: ^4.2.0
   firebase_auth: ^6.1.0
   cloud_firestore: ^6.0.0
+  provider: ^6.1.6
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,56 @@
+rules_version = '2';
+
+// BookNest Firestore Security Rules.
+//
+// Design:
+// - Catalogue (`books`): anyone may read active books. Books are
+//   managed from the Firebase console / admin, so clients cannot create
+//   or delete them. The one client write allowed is decrementing
+//   `stock` when placing an order (see OrderService transaction):
+//   a signed-in user may update a book only if `stock` is the sole
+//   field changed.
+// - Each user owns their profile and their `cart` / `favorites`
+//   subcollections under `users/{uid}`.
+// - Orders are readable/creatable only by the user who owns them
+//   (`orders.userId == request.auth.uid`); clients cannot edit or
+//   delete orders (status changes are done by an admin in console).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /books/{bookId} {
+      allow read: if resource.data.isActive == true || signedIn();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(['stock']);
+      allow create, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read, create, update: if isOwner(uid);
+      allow delete: if false;
+
+      match /{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
