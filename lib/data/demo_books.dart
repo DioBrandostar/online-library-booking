@@ -8,7 +8,8 @@ const demoBooks = <Book>[
     category: 'Technology',
     description:
         'A practical guide to writing readable, maintainable software and building better programming habits.',
-    coverColor: 0xFF315C70,
+    priceInPiastres: 2999,
+    stock: 6,
   ),
   Book(
     id: 'atomic-habits',
@@ -17,7 +18,8 @@ const demoBooks = <Book>[
     category: 'Personal Growth',
     description:
         'A framework for improving a little every day through small, repeatable changes.',
-    coverColor: 0xFFB66A42,
+    priceInPiastres: 2499,
+    stock: 8,
   ),
   Book(
     id: 'the-alchemist',
@@ -26,7 +28,8 @@ const demoBooks = <Book>[
     category: 'Fiction',
     description:
         'A young shepherd travels in search of treasure and discovers the value of following a personal dream.',
-    coverColor: 0xFF9A7A39,
+    priceInPiastres: 1999,
+    stock: 10,
   ),
   Book(
     id: 'sapiens',
@@ -35,7 +38,8 @@ const demoBooks = <Book>[
     category: 'History',
     description:
         'A broad account of humankind, from early ancestors to the systems that shape modern society.',
-    coverColor: 0xFF596C50,
+    priceInPiastres: 3499,
+    stock: 4,
   ),
   Book(
     id: 'dune',
@@ -44,7 +48,8 @@ const demoBooks = <Book>[
     category: 'Science Fiction',
     description:
         'A political and ecological science-fiction epic set on the desert planet Arrakis.',
-    coverColor: 0xFF9B6044,
+    priceInPiastres: 2799,
+    stock: 7,
   ),
   Book(
     id: 'psychology-money',
@@ -53,6 +58,7 @@ const demoBooks = <Book>[
     category: 'Finance',
     description:
         'Timeless lessons about how people think about wealth, risk, and financial decisions.',
-    coverColor: 0xFF496C83,
+    priceInPiastres: 2299,
+    stock: 5,
   ),
 ];
